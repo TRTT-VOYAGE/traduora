@@ -6,8 +6,18 @@ sidebar_label: Changelog
 
 To download the source code for each release, check out [GitHub](https://github.com/ever-co/ever-traduora/releases). Alternatively docker images are available for each release on [Docker Hub](https://cloud.docker.com/u/everco/repository/docker/everco/ever-traduora).
 
-## next
+## 0.28.0
 
+Released 2026-12-13.
+
+- Organizations (SaaS mode): Stripe Billing, in test mode only (a live key is refused at boot unless
+  `TR_STRIPE_LIVE_MODE` is `true`). The owner and the admins see the organization's plan, seats, trial and next invoice
+  at `/orgs/:slug/billing`. Only the owner upgrades through Stripe Checkout (a 90-day trial once per organization,
+  `TR_BILLING_TRIAL_DAYS`), changes the plan, the interval and the extra seats, and opens the Stripe customer portal.
+  Stripe's webhook (`POST /api/v1/billing/webhook`, signed with `TR_STRIPE_WEBHOOK_SECRET`) applies each event once. A
+  canceled or unpaid subscription falls back to Starter, and so does a past-due one after
+  `TR_BILLING_PAST_DUE_GRACE_DAYS` (14). Billing stays off while `TR_STRIPE_SECRET_KEY` is unset, and a single-tenant
+  install has none of these routes: there, the migration only adds the billing columns and the `billing_event` table
 - Organizations (SaaS mode): an operator console for the installation's operators (`TR_EVER_ADMIN_EMAILS`, else
   `TR_ADMIN_EMAIL`) lists, searches and opens organizations, suspends and restores them with a reason, releases a
   deleted organization's address and retries a subscription cancellation that failed; every action goes into an audit
